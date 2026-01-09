@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RCBOT Controller</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #0f172a;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.controller {
+    width: 320px;
+    background: #020617;
+    padding: 20px;
+    border-radius: 16px;
+    text-align: center;
+}
+
+button {
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: #1e293b;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #38bdf8;
+    color: black;
+}
+
+.stop {
+    background: #dc2626;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.speed-box {
+    margin-top: 10px;
+}
+
+input[type=range] {
+    width: 100%;
+}
+</style>
+</head>
+
+<body>
+<div class="controller">
+    <h2>RCBOT</h2>
+
+    <div class="grid">
+        <div></div>
+        <button onclick="sendCommand('forward')">⬆️</button>
+        <div></div>
+
+        <button onclick="sendCommand('left')">⬅️</button>
+        <button class="stop" onclick="sendCommand('stop')">⏹</button>
+        <button onclick="sendCommand('right')">➡️</button>
+
+        <div></div>
+        <button onclick="sendCommand('backward')">⬇️</button>
+        <div></div>
+    </div>
+
+    <div class="speed-box">
+        <label>Speed</label>
+        <input type="range" min="0" max="255" value="150" id="speed">
+        <div id="speedValue">150</div>
+    </div>
+</div>
+
+<script>
+const ROBOT_IP = "192.168.4.1";
+let speed = 150;
+
+const slider = document.getElementById("speed");
+const speedText = document.getElementById("speedValue");
+
+slider.addEventListener("input", () => {
+    speed = slider.value;
+    speedText.innerText = speed;
+    fetch(`http://${ROBOT_IP}/speed?value=${speed}`);
+});
+
+function sendCommand(cmd) {
+    fetch(`http://${ROBOT_IP}/${cmd}?speed=${speed}`);
+}
+</script>
+</body>
+</html>
